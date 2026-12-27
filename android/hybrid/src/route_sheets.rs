@@ -22,6 +22,7 @@ pub(crate) struct RouteSheet {
     generation: u32,
     /// The declared heights, or nothing for a group that fills the main window.
     stops: String,
+    grabber: u8,
 }
 
 /// Everything around a video. Its surface lies behind the canvas of the main window, so a sheet
@@ -74,6 +75,9 @@ fn sheets(plan: &exact_plan::Plan, snapshot: &Snapshot) -> Vec<RouteSheet> {
                 page: 0,
                 generation: 0,
                 stops: stops.unwrap_or_default(),
+                grabber: snapshot
+                    .row::<exact_scene::Chrome>(entry.node)
+                    .map_or(0, |(chrome, _)| chrome.sheet_grabber.min(2) as u8),
             });
         }
         if let Some(sheet) = sheets.last_mut() {
@@ -157,7 +161,7 @@ impl DialogHostState {
                 popover: false,
                 #[cfg(exact_popover_anchor)]
                 place: None,
-                grabber: 0,
+                grabber: sheet.grabber,
                 #[cfg(any(exact_route_sheets, not(exact_core_product)))]
                 root: sheet.root,
                 title: String::new(),
